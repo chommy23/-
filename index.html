@@ -434,8 +434,6 @@ body:not([data-tab="main"]) :is(#pop,#banner){display:none}
 .t input{border-color:var(--mut)!important}
 .nav .b,.mini,.seg .b:not(.on){border:2px solid var(--field)!important;border-radius:14px}
 /* 첫 화면 압축 */
-body[data-tab="main"] .scene{aspect-ratio:auto;height:132px}
-body[data-tab="main"] #art{object-fit:cover;object-position:50% 65%}
 body[data-tab="main"] .hud{padding:10px 14px}
 main{padding-top:12px}
 /* 하단 고정 탭 */
@@ -445,7 +443,6 @@ main,body.timing main{padding-bottom:110px}
 body.timing main{padding-bottom:200px}
 #tm,#up{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 .quick{display:flex;gap:8px;justify-content:center;margin-top:8px}
-body[data-tab="main"] #pop{left:auto;right:8px;top:auto;bottom:8px;transform:none;max-width:36%;overflow:hidden;text-overflow:ellipsis}
 
 /* 하단 탭 바: 본문과 색으로 분리 */
 #tabs{background:#0f1a3d!important;border-top:3px solid #ffc93c!important;box-shadow:0 -8px 18px rgba(0,0,0,.35)}
