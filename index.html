@@ -500,6 +500,39 @@ button.b,.mini,.q-opt,.f,.sc input,.pg input,.row input,.pills span,.chip,.hm-ce
 .pokes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pokes .mini{min-height:36px}
 #poke-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:#ffc93c;color:#14204a;font-weight:700;font-size:16px;padding:10px 18px;border-radius:10px;border:3px solid #14204a;width:max-content;max-width:90%}
+
+/* 듣기 탭 */
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs [data-p="listen"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v3H1zM9 2h1v3H9zM0 5h3v4H0zM8 5h3v4H8z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h5v1H3zM2 1h1v1H2zM8 1h1v1H8zM1 2h1v3H1zM9 2h1v3H9zM0 5h3v4H0zM8 5h3v4H8z'/%3E%3C/svg%3E")}
+#lp{position:sticky;top:8px;z-index:10}
+#lp audio{width:100%;margin-top:8px}
+#lp-name{font-size:14px;overflow-wrap:anywhere;font-family:"Noto Sans KR",sans-serif;font-weight:700}
+.lctl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.lctl.two{grid-template-columns:repeat(3,1fr)}
+.lctl button.b{padding:8px 2px}
+.lgroup{margin-top:12px;border-top:2px dashed var(--line);padding-top:8px}
+.lgroup summary{cursor:pointer;font-size:14px;padding:6px 0;list-style-position:inside}
+.ltools{display:flex;gap:10px;justify-content:flex-end;margin:4px 2px 8px}
+.ltr{display:flex;align-items:center;gap:8px;padding:4px 0}
+.ltr button.play{flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:7px;color:var(--ink);padding:8px 6px;font:13px/1.5 "Noto Sans KR",sans-serif;overflow-wrap:anywhere}
+.ltr.now button.play{background:var(--navy);color:#fff}
+.ltr small{flex:none;font-size:11px;color:var(--mut);min-width:34px;text-align:right}
+
+/* 듣기 서랍 */
+#l-seek{width:100%;margin-top:14px;accent-color:var(--ac);height:28px}
+.ltime{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lwide{display:block;width:100%;margin-top:4px}
+#l-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px;margin:18px 2px 0}
+#l-shelf button{min-height:64px;padding:8px 4px;border:0;border-bottom:5px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;overflow-wrap:anywhere;box-shadow:0 -2px 0 var(--edge),0 2px 0 var(--edge),-2px 0 0 var(--edge),2px 0 0 var(--edge)}
+#l-shelf small{display:block;font-size:11px;opacity:.75;margin-top:4px}
+#l-shelf .full{background:var(--ok);color:#fff}
+#l-shelf .sel{background:var(--navy);color:#fff;border-bottom-color:#14204a}
+#l-list{margin-top:16px}
+#l-reload{margin:8px 2px}
+#l-help{margin-top:12px;font-size:12px;border-top:2px dashed var(--line);padding-top:10px}
+#l-help summary{cursor:pointer}
+#l-help ol{padding:8px 0 0 20px;line-height:1.8}
+#l-help pre{margin:8px 0;padding:8px;background:var(--soft);overflow-x:auto;font-family:var(--px)}
 </style>
 </head>
 <body data-tab="main">
@@ -541,6 +574,7 @@ button.b,.mini,.q-opt,.f,.sc input,.pg input,.row input,.pills span,.chip,.hm-ce
     <button class="b on" data-p="main">오늘</button>
     <button class="b" data-p="rec">기록</button>
     <button class="b" data-p="word">단어장</button>
+    <button class="b" data-p="listen">듣기</button>
     <button class="b" data-p="study">스터디</button>
   </div>
 
@@ -650,6 +684,50 @@ button.b,.mini,.q-opt,.f,.sc input,.pg input,.row input,.pills span,.chip,.hm-ce
         </div>
         <div id="wl"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="p-listen" hidden>
+    <div class="card" id="lp" hidden>
+      <div id="lp-name"></div>
+      <div class="sub" id="lp-sub" style="margin:2px 0 0"></div>
+      <audio id="au" preload="metadata"></audio>
+      <input type="range" id="l-seek" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div class="ltime"><span id="l-now">0:00</span><span id="l-dur">0:00</span></div>
+      <div class="lctl">
+        <button type="button" class="b" id="l-prev">이전</button>
+        <button type="button" class="b" id="l-back">-5초</button>
+        <button type="button" class="b on" id="l-play">재생</button>
+        <button type="button" class="b" id="l-fwd">+5초</button>
+        <button type="button" class="b" id="l-next">다음</button>
+      </div>
+      <div class="lctl two">
+        <button type="button" class="b" id="l-rate"></button>
+        <button type="button" class="b" id="l-loop"></button>
+        <button type="button" class="b" id="l-ab"></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>듣기 서랍</h3>
+      <div class="sub" id="l-count"></div>
+      <button type="button" class="b lwide" id="l-today" hidden></button>
+      <input class="f" id="l-find" type="search" placeholder="파일 이름 찾기" aria-label="파일 이름 찾기">
+      <div id="l-shelf"></div>
+      <div id="l-list"></div>
+      <div class="sub" id="l-msg" role="status"></div>
+      <button type="button" class="mini" id="l-reload">목록 새로고침</button>
+      <details id="l-help">
+        <summary>MP3 올리는 방법</summary>
+        <ol>
+          <li>GitHub 저장소에서 Add file → Upload files를 눌러요.</li>
+          <li>컴퓨터의 <b>audio</b> 폴더를 통째로 끌어다 놓고 Commit changes를 눌러요.</li>
+          <li>1~2분 뒤 이 화면에서 목록 새로고침을 눌러요.</li>
+        </ol>
+        <pre>audio/DAY01/01.mp3
+audio/DAY02/01.mp3
+audio/TEST1/part1.mp3</pre>
+        <div class="sub">폴더 이름이 묶음이 돼요. 웹에서는 파일 하나에 25MB, 한 번에 100개까지 올릴 수 있어요.</div>
+      </details>
     </div>
   </section>
 
@@ -859,7 +937,7 @@ function go(n) {
 function tab(p) {
   document.body.dataset.tab = p;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-  ['main', 'rec', 'word', 'study'].forEach(x => $('p-' + x).hidden = x !== p);
+  ['main', 'rec', 'word', 'listen', 'study'].forEach(x => $('p-' + x).hidden = x !== p);
 }
 
 document.querySelectorAll('#tabs button').forEach(b => {
@@ -2885,6 +2963,152 @@ document.querySelectorAll('#tabs [data-p]').forEach(b => b.addEventListener('cli
     });
   };
   rheatmap();
+})();
+</script>
+<script>
+// ───── 듣기: GitHub 저장소의 audio 폴더 ─────
+(() => {
+  const au = $('au'), RATES = [1, 1.15, 1.3, 0.75, 0.9];
+  let list = [], cur = null, A = null, B = null, loop = false, rate = 1, pick = null;
+  const nat = (a, b) => a.localeCompare(b, 'ko', { numeric: true, sensitivity: 'base' });
+  const autoGroup = name => {
+    let m = name.match(/(?:day|데이)[\s_.\-]*0*(\d{1,3})/i);
+    if (m) return 'DAY ' + m[1];
+    m = name.match(/(?:test|테스트|실전)[\s_.\-]*0*(\d{1,2})/i);
+    if (m) return 'TEST ' + m[1];
+    m = name.match(/(?:part|파트)[\s_.\-]*0*([1-4])(?!\d)/i);
+    if (m) return 'PART ' + m[1];
+    m = name.match(/(?:^|[\s_.\-])P([1-7])(?=[\s_.\-]|$)/i);
+    if (m) return 'PART ' + m[1];
+    return '기타';
+  };
+  const clock = s => s ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '';
+  const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const marks = store('toeic30-heard', {});
+  const msg = t => { $('l-msg').textContent = t; };
+  const sorted = () => list.slice().sort((a, b) => (a.group === '기타') - (b.group === '기타') || nat(a.group, b.group) || nat(a.src, b.src));
+  const inGroup = g => sorted().filter(t => t.group === g);
+
+  async function fetchList() {
+    if (!location.hostname.endsWith('.github.io')) { msg('GitHub Pages 주소(…github.io)로 열면 음원 목록이 나타나요.'); return; }
+    const owner = location.hostname.split('.')[0], seg = location.pathname.split('/')[1];
+    const repo = seg && !/\.html?$/i.test(seg) ? seg : location.hostname;
+    msg('목록을 불러오는 중이에요.');
+    let files;
+    try {
+      const r = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/trees/HEAD?recursive=1', { cache: 'no-cache' });
+      if (!r.ok) throw 0;
+      files = (await r.json()).tree.filter(f => f.type === 'blob' && /\.(mp3|m4a|wav|aac|ogg)$/i.test(f.path)).map(f => [f.path, f.size]);
+      write('toeic30-shared', files);
+      msg(files.length ? '' : '저장소에 아직 음원이 없어요. 아래 방법대로 올려 주세요.');
+    } catch (e) {
+      files = store('toeic30-shared', []);
+      msg(files.length ? '새 목록을 못 받아서 지난번 목록을 보여드려요.' : '목록을 불러오지 못했어요. 저장소가 공개(Public)인지 확인하고 잠시 뒤 새로고침해 주세요.');
+    }
+    list = files.map(([path, size]) => {
+      const parts = path.split('/'), name = parts[parts.length - 1].replace(/\.[^.]+$/, '').normalize('NFC');
+      const dirs = parts.slice(0, -1).filter((d, i) => i || d !== 'audio');
+      const folder = (dirs[0] || '').normalize('NFC');
+      const auto = autoGroup(folder || name), id = 'web:' + path;
+      return Object.assign({ id, name, size, src: parts.map(encodeURIComponent).join('/'), pos: 0, heard: false,
+        group: auto !== '기타' ? auto : folder || '기타' }, marks[id]);
+    });
+    if (cur) cur = list.find(t => t.id === cur.id) || cur;
+    draw();
+  }
+
+  function draw() {
+    const shelf = $('l-shelf'), box = $('l-list'), q = $('l-find').value.trim().toLowerCase();
+    shelf.textContent = box.textContent = '';
+    $('l-count').textContent = list.length ? '전체 ' + list.length + '개 중 ' + list.filter(t => t.heard).length + '개를 들었어요.' : '';
+    $('l-help').open = $('l-help').open || !list.length;
+    [...new Set(sorted().map(t => t.group))].forEach(g => {
+      const all = inGroup(g), n = all.filter(t => t.heard).length;
+      const b = el('button', (g === pick ? 'sel' : n === all.length ? 'full' : ''), g);
+      b.type = 'button'; b.setAttribute('aria-pressed', g === pick);
+      b.append(el('small', '', n + '/' + all.length));
+      b.onclick = () => { pick = pick === g ? null : g; $('l-find').value = ''; draw(); };
+      shelf.append(b);
+    });
+    const day = 'DAY ' + sel, has = inGroup(day).length;
+    $('l-today').hidden = !has; $('l-today').textContent = day + ' 이어 듣기';
+    const show = q ? sorted().filter(t => (t.name + ' ' + t.group).toLowerCase().includes(q)) : inGroup(pick);
+    if (q && !show.length) box.append(el('div', 'sub', '찾는 파일이 없어요.'));
+    show.forEach(t => {
+      const row = el('div', 'ltr' + (cur && cur.id === t.id ? ' now' : ''));
+      const b = el('button', 'play', q ? t.group + ' / ' + t.name : t.name); b.type = 'button'; b.onclick = () => load(t, true);
+      row.append(b, el('small', '', t.heard ? '완료' : clock(t.pos)));
+      box.append(row);
+    });
+  }
+
+  const put = t => { marks[t.id] = { pos: t.pos, heard: t.heard }; write('toeic30-heard', marks); };
+  const keep = () => { if (cur && au.currentTime) { cur.pos = au.duration && au.currentTime > au.duration - 3 ? 0 : au.currentTime; put(cur); } };
+  function load(t, play) {
+    keep();
+    cur = t; A = B = null; pick = t.group;
+    au.src = t.src; au.load();
+    au.onloadedmetadata = () => { au.playbackRate = rate; if (t.pos) au.currentTime = t.pos; tick(); };
+    if (play) au.play().catch(() => {});
+    $('lp').hidden = false; $('lp-name').textContent = t.name; $('lp-sub').textContent = t.group;
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, album: t.group });
+      navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+    }
+    msg(''); controls(); draw();
+  }
+  const step = k => {
+    if (!cur) return;
+    const all = sorted(), i = all.findIndex(t => t.id === cur.id);
+    if (all[i + k]) load(all[i + k], true);
+  };
+  const tick = () => {
+    $('l-now').textContent = clock(au.currentTime) || '0:00';
+    $('l-dur').textContent = clock(au.duration) || '0:00';
+    $('l-seek').value = au.duration ? au.currentTime / au.duration * 1000 : 0;
+  };
+  const controls = () => {
+    $('l-play').textContent = au.paused ? '재생' : '멈춤';
+    $('l-rate').textContent = '속도 ' + rate + 'x';
+    $('l-loop').textContent = loop ? '한 곡 반복 켬' : '이어서 재생';
+    $('l-loop').classList.toggle('on', loop);
+    $('l-ab').textContent = A == null ? '구간 시작(A)' : B == null ? '구간 끝(B)' : '구간 해제';
+    $('l-ab').classList.toggle('on', A != null);
+  };
+  $('l-play').onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
+  $('l-prev').onclick = () => step(-1);
+  $('l-next').onclick = () => step(1);
+  $('l-back').onclick = () => { au.currentTime = Math.max(0, au.currentTime - 5); };
+  $('l-fwd').onclick = () => { au.currentTime += 5; };
+  $('l-rate').onclick = () => { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; au.playbackRate = rate; controls(); };
+  $('l-loop').onclick = () => { loop = !loop; controls(); };
+  $('l-ab').onclick = () => {
+    if (A == null) A = au.currentTime;
+    else if (B == null && au.currentTime > A + 0.5) { B = au.currentTime; au.currentTime = A; }
+    else A = B = null;
+    controls();
+  };
+  $('l-seek').oninput = e => { if (au.duration) au.currentTime = e.target.value / 1000 * au.duration; };
+  au.onplay = controls;
+  au.onpause = () => { controls(); keep(); };
+  au.ontimeupdate = () => { if (B != null && au.currentTime >= B) au.currentTime = A; tick(); };
+  au.onerror = () => { if (cur) msg('재생할 수 없어요: ' + cur.name + '. 방금 올렸다면 1~2분 뒤 다시 눌러 주세요.'); };
+  au.onended = () => {
+    if (!cur) return;
+    cur.heard = true; cur.pos = 0; put(cur);
+    if (B != null) { au.currentTime = A; au.play(); }
+    else if (loop) { au.currentTime = 0; au.play(); }
+    else step(1);
+    draw();
+  };
+  addEventListener('pagehide', keep);
+  $('l-find').oninput = draw;
+  $('l-reload').onclick = fetchList;
+  $('l-today').onclick = () => { const g = inGroup('DAY ' + sel); load(g.find(t => !t.heard) || g[0], true); };
+  document.querySelector('#tabs [data-p="listen"]').addEventListener('click', draw);
+  controls(); draw(); fetchList();
 })();
 </script>
 </body>
