@@ -544,14 +544,9 @@ button.b,.mini,.q-opt,.f,.sc input,.pg input,.row input,.pills span,.chip,.hm-ce
 .deck{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;gap:8px;margin:14px 2px 0;align-items:stretch}
 .deck button.b{padding:12px 0}
 #l-play{background:#d63848;color:#fff;border-bottom-color:#8d1f2c;font-size:16px}
-.speed{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 2px 0}
-.speed button{border:2px solid var(--field);background:var(--soft);color:var(--ink);font-size:12px;padding:6px 0}
-.speed button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--edge)}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 2px 0;align-items:end}
-.opts label{font-size:12px;color:var(--mut)}
-.opts select{display:block;width:100%;margin-top:3px;padding:7px;font-size:16px;background:var(--soft);color:var(--ink);border:2px solid var(--field)}
-.opts button.b{padding:10px 4px}
-#l-state{margin:10px 0 0;min-height:18px}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 2px 4px}
+.opts select{width:100%;min-width:0;padding:8px 4px;font-size:16px;text-align:center;background:var(--soft);color:var(--ink);border:2px solid var(--field)}
+.opts button.b{padding:10px 2px;font-size:12px}
 #l-only{margin-top:10px}
 #l-only[aria-pressed="true"]{background:#ffe27a;color:#1d2747}
 @media(max-height:780px){#lp{position:static}}
@@ -720,20 +715,17 @@ button.b,.mini,.q-opt,.f,.sc input,.pg input,.row input,.pills span,.chip,.hm-ce
       <audio id="au" preload="metadata"></audio>
       <div class="deck">
         <button type="button" class="b" id="l-prev">이전</button>
-        <button type="button" class="b" id="l-back">-3초</button>
+        <button type="button" class="b" id="l-back">-5초</button>
         <button type="button" class="b" id="l-play">재생</button>
-        <button type="button" class="b" id="l-fwd">+3초</button>
+        <button type="button" class="b" id="l-fwd">+5초</button>
         <button type="button" class="b" id="l-next">다음</button>
       </div>
-      <div class="speed" role="group" aria-label="재생 속도" id="l-speed"></div>
       <div class="opts">
-        <label>반복<select id="l-mode"><option value="next">이어서 재생</option><option value="one">한 곡 반복</option><option value="group">묶음 반복</option><option value="stop">한 곡 후 멈춤</option></select></label>
-        <label>취침 타이머<select id="l-sleep"><option value="0">끔</option><option value="10">10분</option><option value="20">20분</option><option value="30">30분</option></select></label>
+        <select id="l-speed" aria-label="재생 속도"></select>
+        <button type="button" class="b" id="l-loop"></button>
         <button type="button" class="b" id="l-ab"></button>
-        <button type="button" class="b" id="l-shadow" aria-pressed="false">따라 말하기 쉼</button>
       </div>
-      <div class="sub" id="l-state" role="status"></div>
-    </div>
+          </div>
     <div class="card">
       <h3>듣기 서랍</h3>
       <div class="sub" id="l-count"></div>
@@ -2997,7 +2989,7 @@ document.querySelectorAll('#tabs [data-p]').forEach(b => b.addEventListener('cli
 // ───── 듣기: GitHub 저장소의 audio 폴더 ─────
 (() => {
   const au = $('au'), RATES = [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.5, 1.75, 2];
-  let list = [], cur = null, A = null, B = null, rate = 1, pick = null, only = false, shadow = false, wait = 0, sleeper = 0;
+  let list = [], cur = null, A = null, B = null, loop = false, rate = 1, pick = null, only = false;
   const nat = (a, b) => a.localeCompare(b, 'ko', { numeric: true, sensitivity: 'base' });
   const autoGroup = name => {
     let m = name.match(/(?:day|데이)[\s_.\-]*0*(\d{1,3})/i);
@@ -3079,7 +3071,7 @@ document.querySelectorAll('#tabs [data-p]').forEach(b => b.addEventListener('cli
   const keep = () => { if (cur && au.currentTime) { cur.pos = au.duration && au.currentTime > au.duration - 3 ? 0 : au.currentTime; put(cur); } };
   function load(t, play) {
     keep();
-    clearTimeout(wait); wait = 0; cur = t; A = B = null; pick = t.group;
+    cur = t; A = B = null; pick = t.group;
     au.src = t.src; au.load();
     au.onloadedmetadata = () => { au.playbackRate = rate; if (t.pos) au.currentTime = t.pos; tick(); };
     if (play) au.play().catch(() => {});
@@ -3102,76 +3094,43 @@ document.querySelectorAll('#tabs [data-p]').forEach(b => b.addEventListener('cli
     $('l-seek').value = au.duration ? au.currentTime / au.duration * 1000 : 0;
   };
   const controls = () => {
-    $('l-play').textContent = au.paused && !wait ? '재생' : '멈춤';
-    $('l-ab').textContent = A == null ? '구간 시작 A' : B == null ? '구간 끝 B' : '구간 해제 ' + clock(A) + '~' + clock(B);
+    $('l-play').textContent = au.paused ? '재생' : '멈춤';
+    $('l-loop').textContent = loop ? '한 곡 반복 켬' : '이어서 재생';
+    $('l-loop').classList.toggle('on', loop);
+    $('l-ab').textContent = A == null ? '구간 시작(A)' : B == null ? '구간 끝(B)' : '구간 해제';
     $('l-ab').classList.toggle('on', A != null);
-    $('l-shadow').classList.toggle('on', shadow); $('l-shadow').setAttribute('aria-pressed', shadow);
     $('l-star').textContent = cur && cur.star ? '★ 다시 듣기' : '☆ 다시 듣기';
     $('l-star').setAttribute('aria-pressed', !!(cur && cur.star));
-    [...$('l-speed').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === rate));
+    $('l-speed').value = rate;
   };
   const play = () => au.play().catch(() => {});
-  const stop = () => { clearTimeout(wait); wait = 0; au.pause(); controls(); };
-  const setRate = r => { rate = au.defaultPlaybackRate = au.playbackRate = r; write('toeic30-player', { rate }); controls(); };
-  RATES.forEach(r => {
-    const b = el('button', '', r + 'x'); b.type = 'button'; b.dataset.r = r; b.onclick = () => setRate(r); $('l-speed').append(b);
-  });
-  const jump = k => { au.currentTime = Math.max(0, au.currentTime + k); };
-  $('l-play').onclick = () => au.paused && !wait ? play() : stop();
+  RATES.forEach(r => { const o = el('option', '', '속도 ' + r + 'x'); o.value = r; $('l-speed').append(o); });
+  $('l-speed').onchange = e => { rate = au.defaultPlaybackRate = au.playbackRate = +e.target.value; write('toeic30-player', { rate }); };
+  $('l-play').onclick = () => au.paused ? play() : au.pause();
   $('l-prev').onclick = () => step(-1);
   $('l-next').onclick = () => step(1);
-  $('l-back').onclick = () => jump(-3);
-  $('l-fwd').onclick = () => jump(3);
+  $('l-back').onclick = () => { au.currentTime = Math.max(0, au.currentTime - 5); };
+  $('l-fwd').onclick = () => { au.currentTime += 5; };
+  $('l-loop').onclick = () => { loop = !loop; controls(); };
   $('l-ab').onclick = () => {
     if (A == null) A = au.currentTime;
-    else if (B == null) { if (au.currentTime > A + 0.5) { B = au.currentTime; au.currentTime = A; } }
+    else if (B == null && au.currentTime > A + 0.5) { B = au.currentTime; au.currentTime = A; }
     else A = B = null;
-    controls();
-  };
-  // 따라 말하기: 구간(또는 파일)이 끝나면 그 길이만큼 쉬었다가 다시 재생
-  const rest = (from, len) => {
-    au.pause();
-    $('l-state').textContent = '따라 말해 보세요.';
-    wait = setTimeout(() => { wait = 0; $('l-state').textContent = ''; au.currentTime = from; play(); }, len / rate * 1000 + 500);
-    controls();
-  };
-  $('l-shadow').onclick = () => {
-    shadow = !shadow;
-    if (!shadow && wait) stop();
-    $('l-state').textContent = shadow ? '구간(A-B)이나 한 곡이 끝나면 따라 말할 시간을 주고 다시 들려줘요.' : '';
     controls();
   };
   $('l-star').onclick = () => { if (!cur) return; cur.star = !cur.star; put(cur); controls(); draw(); };
   $('l-only').onclick = () => { only = !only; pick = null; $('l-only').setAttribute('aria-pressed', only); draw(); };
-  $('l-sleep').onchange = e => {
-    clearTimeout(sleeper);
-    const m = +e.target.value;
-    $('l-state').textContent = m ? m + '분 뒤에 멈춰요.' : '';
-    if (m) sleeper = setTimeout(() => { stop(); e.target.value = '0'; $('l-state').textContent = '취침 타이머로 멈췄어요.'; }, m * 60000);
-  };
-  addEventListener('keydown', e => {
-    if (!cur || $('p-listen').hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY/.test(e.target.tagName)) return;
-    if (e.code === 'Space') { e.preventDefault(); $('l-play').click(); }
-    else if (e.code === 'ArrowLeft') { e.preventDefault(); jump(-3); }
-    else if (e.code === 'ArrowRight') { e.preventDefault(); jump(3); }
-  });
   $('l-seek').oninput = e => { if (au.duration) au.currentTime = e.target.value / 1000 * au.duration; };
   au.onplay = controls;
   au.onpause = () => { controls(); keep(); };
-  au.ontimeupdate = () => {
-    if (B != null && !au.paused && au.currentTime >= B) { if (shadow) rest(A, B - A); else au.currentTime = A; }
-    tick();
-  };
+  au.ontimeupdate = () => { if (B != null && au.currentTime >= B) au.currentTime = A; tick(); };
   au.onerror = () => { if (cur) msg('재생할 수 없어요: ' + cur.name + '. 방금 올렸다면 1~2분 뒤 다시 눌러 주세요.'); };
   au.onended = () => {
     if (!cur) return;
     cur.heard = true; cur.pos = 0; put(cur);
-    const mode = $('l-mode').value;
-    if (B != null) { if (shadow) rest(A, B - A); else { au.currentTime = A; play(); } }
-    else if (shadow) rest(0, au.duration);
-    else if (mode === 'one') { au.currentTime = 0; play(); }
-    else if (mode === 'group') { const g = inGroup(cur.group); load(g[(g.findIndex(t => t.id === cur.id) + 1) % g.length], true); }
-    else if (mode === 'next') step(1);
+    if (B != null) { au.currentTime = A; play(); }
+    else if (loop) { au.currentTime = 0; play(); }
+    else step(1);
     controls(); draw();
   };
   addEventListener('pagehide', keep);
